@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>聚水潭卡片式装箱工作台</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+    background: #1e1e1e; color: #d4d4d4; font-size: 13px;
+  }
+  header {
+    padding: 12px 18px; border-bottom: 1px solid #3e3e42; background: #252526;
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  }
+  header h1 { font-size: 16px; font-weight: 500; margin: 0; color: #fff; }
+  header .tag { font-size: 11px; color: #858585; }
+  header .spacer { flex: 1; }
+  header button {
+    background: transparent; border: 1px solid #555; color: #d4d4d4;
+    border-radius: 6px; padding: 6px 12px; font-size: 12px; cursor: pointer;
+  }
+  header button:hover { border-color: #007acc; color: #fff; }
+
+  .app {
+    display: grid; grid-template-columns: minmax(340px, 440px) 1fr; gap: 16px;
+    padding: 16px; align-items: start;
+  }
+  @media (max-width: 900px) { .app { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: #252526; border: 1px solid #3e3e42; border-radius: 12px; padding: 16px;
+  }
+  .panel > h2 { margin: 0 0 12px; font-size: 15px; font-weight: 500; color: #fff; }
+  .panel > h3 { margin: 16px 0 8px; font-size: 13px; font-weight: 500; color: #9cdcfe; }
+
+  select, input {
+    background: #3c3c3c; color: #d4d4d4; border: 1px solid #555; border-radius: 6px;
+    padding: 7px 9px; font-size: 13px; font-family: inherit;
+  }
+  input:focus, select:focus { outline: 1px solid #007acc; }
+  label.chk { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; padding: 6px 0; }
+  label.chk input { width: 16px; height: 16px; }
+
+  .field { margin: 10px 0; }
+  .field > span.lbl { display: block; font-size: 12px; color: #9aa0a6; margin-bottom: 5px; }
+  .req { color: #f48771; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { text-align: left; padding: 6px 7px; border-bottom: 1px solid #3e3e42; }
+  th { color: #9aa0a6; font-weight: 500; position: sticky; top: 0; background: #252526; }
+  .left-scroll { max-height: 480px; overflow-y: auto; border: 1px solid #3e3e42; border-radius: 8px; }
+
+  .so-meta { font-size: 12px; color: #9aa0a6; margin-bottom: 12px; line-height: 1.7; }
+  .so-meta b { color: #fff; }
+
+  .opt-row {
+    display: flex; gap: 20px; flex-wrap: wrap; background: #2d2d30;
+    border: 1px solid #3e3e42; border-radius: 8px; padding: 10px 14px; margin-bottom: 14px;
+  }
+
+  .box-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .box-head .t { font-size: 13px; color: #9aa0a6; }
+  .box-no { font-size: 20px; font-weight: 500; color: #fff; }
+
+  .sku-row { display: grid; grid-template-columns: 1fr 92px 30px; gap: 8px; margin: 7px 0; align-items: center; }
+  .sku-row select, .sku-row input { width: 100%; }
+  .x-btn { background: #3c3c3c; border: 1px solid #555; color: #f48771; border-radius: 6px; cursor: pointer; font-size: 12px; padding: 4px 9px; }
+  .x-btn:hover { background: #4a2b2b; }
+
+  .btn { background: #0e639c; color: #fff; border: none; border-radius: 6px; padding: 9px 16px; font-size: 13px; cursor: pointer; }
+  .btn:hover { background: #1177bb; }
+  .btn.ghost { background: transparent; border: 1px solid #555; color: #d4d4d4; }
+  .btn.ghost:hover { border-color: #007acc; color: #fff; }
+  .btn.green { background: #2d7d46; }
+  .btn.green:hover { background: #379151; }
+  .btn.block { width: 100%; }
+
+  .weights { display: flex; gap: 22px; margin: 12px 0; font-size: 13px; flex-wrap: wrap; }
+  .weights b { color: #4ec9b0; font-weight: 500; }
+  .weights .muted { color: #858585; }
+
+  .hidden { display: none; }
+
+  .box-card { background: #2d2d30; border: 1px solid #3e3e42; border-radius: 8px; padding: 11px; margin: 8px 0; font-size: 12px; }
+  .box-card .bh { display: flex; justify-content: space-between; align-items: center; color: #fff; margin-bottom: 6px; font-size: 13px; }
+  .pill { display: inline-block; background: #37373d; border-radius: 10px; padding: 2px 9px; font-size: 11px; color: #9cdcfe; margin: 3px 6px 0 0; }
+  .box-card .meta { margin-top: 5px; color: #9aa0a6; }
+
+  .pallet-box { display: flex; align-items: center; gap: 8px; padding: 4px 0; font-size: 12px; }
+  .psum { font-size: 12px; color: #9aa0a6; margin-top: 6px; padding: 6px 0; border-top: 1px dashed #3e3e42; }
+  .psum b { color: #4ec9b0; }
+
+  .rem-green { color: #4ec9b0; } .rem-yellow { color: #dcdcaa; } .rem-red { color: #f48771; font-weight: 500; }
+  .note { font-size: 11px; color: #858585; margin-top: 8px; line-height: 1.6; }
+  .empty { color: #858585; font-size: 12px; padding: 10px 0; }
+
+  @media print {
+    body { background: #fff; color: #000; }
+    header button, .sku-row, #addSku, #submitBox, #palletSection button, .opt-row, .field, .note, .x-btn, #forceNo, #cancelEdit, #editBadge { display: none !important; }
+    .app, .panel { display: block; border: none; background: #fff; }
+    .left-scroll { max-height: none; overflow: visible; border: none; }
+    th, td { border-color: #999; color: #000; }
+    .panel h2, .panel h3 { color: #000; }
+    .box-card, .psum { border-color: #999; color: #000; }
+    .pill { background: #eee; color: #000; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>聚水潭 · 卡片式装箱工作台</h1>
+  <span class="tag">选单 → 逐箱录入 → 自动扣减 → 最后打板</span>
+  <span class="spacer"></span>
+  <button id="btnExport">导出装箱清单</button>
+  <button id="btnReset">重置本单</button>
+  <button id="btnPrint">打印装箱单</button>
+</header>
+
+<div class="app">
+  <!-- 左：聚水潭数据清单 -->
+  <section class="panel">
+    <h2>聚水潭数据清单</h2>
+    <div class="field"><span class="lbl">选择单号</span>
+      <select id="soSelect" style="width:100%"></select>
+    </div>
+    <div class="so-meta" id="soMeta"></div>
+    <div class="left-scroll">
+      <table>
+        <thead><tr><th>款号</th><th>品名 / 颜色</th><th>重量</th><th>待装</th><th>已装</th><th>剩余</th></tr></thead>
+        <tbody id="skuBody"></tbody>
+      </table>
+    </div>
+    <div class="note" id="dataNote"></div>
+  </section>
+
+  <!-- 右：装箱入口 -->
+  <section class="panel">
+    <h2>装箱入口</h2>
+    <div class="opt-row">
+      <label class="chk"><input type="checkbox" id="needShop"> 本单需要店铺号（勾选后每箱必填）</label>
+      <label class="chk"><input type="checkbox" id="needPallet"> 本单需要卡板号（勾选后最后打板）</label>
+    </div>
+
+    <div class="field"><span class="lbl">纸箱规格 <span class="req">*</span></span>
+      <select id="cartonSpec" style="width:100%"></select>
+    </div>
+    <div class="field hidden" id="shopField"><span class="lbl">店铺号 <span class="req">*</span></span>
+      <input id="shopNo" style="width:100%" placeholder="如 SHOP-US-01">
+    </div>
+
+    <div class="box-head">
+      <span class="t">正在装箱 <span id="editBadge" class="hidden" style="color:#dcdcaa"></span></span>
+      <span class="box-no" id="boxNo">#001</span>
+    </div>
+    <div class="field"><span class="lbl">插入为箱号（留空=顺延到下一号；填数字可插入到指定位置，其后的箱号自动顺延）</span>
+      <input id="forceNo" type="number" min="1" style="width:160px" placeholder="如 2"></div>
+    <div id="skuRows"></div>
+    <button class="btn ghost" id="addSku" style="margin:6px 0">+ 添加 SKU</button>
+
+    <div class="weights">
+      <span>净重 <b id="netW">0.00</b> kg</span>
+      <span>毛重 <b id="grossW">0.00</b> kg</span>
+      <span class="muted">皮重 <span id="tareW">0.00</span> kg</span>
+    </div>
+    <button class="btn block" id="submitBox">提交本箱并装下一箱</button>
+    <button class="btn ghost hidden" id="cancelEdit" style="margin-top:8px">取消编辑</button>
+
+    <h3>已装箱清单</h3>
+    <div id="boxesList"><div class="empty">还没有装箱，提交后会显示在这里。</div></div>
+
+    <div class="hidden" id="palletSection">
+      <h3>打板（装箱全部完成后进行）</h3>
+      <div class="opt-row" style="margin-bottom:10px">
+        <div class="field" style="margin:0"><span class="lbl">卡板号</span><input id="palletNo" value="P-01" style="width:130px"></div>
+        <div class="field" style="margin:0"><span class="lbl">打板高度 (cm)</span><input id="palletH" type="number" min="0" step="1" style="width:110px" placeholder="如 110"></div>
+      </div>
+      <div class="note">勾选要放到这块卡板上的箱号：</div>
+      <div id="palletBoxes"></div>
+      <button class="btn green" id="submitPallet" style="margin-top:10px">完成此卡板</button>
+    </div>
+
+    <div id="palletSummary"></div>
+  </section>
+</div>
+
+<script>
+/* ============ 数据 ============ */
+/* 订单级为 Juno packing-portal 真实返回；SO-1784689277259 的 SKU 明细为原型样本（真实 57 款需接聚水潭主数据） */
+const ORDERS = {
+  'SO-1784689277259': { customer:'TEST COMPANY(US)', date:'2026-07-22', season:'Core', styles:57, total:14619, real:'订单概览为真实数据',
+    skus:[
+      {code:'2778-44', name:'磁性扣手拿包', color:'Black', w:0.65, qty:3000},
+      {code:'2T398-31', name:'磁性扣手拿包', color:'Brown', w:0.66, qty:2500},
+      {code:'B2001', name:'透明手机壳', color:'Clear', w:0.08, qty:2000},
+      {code:'C3001', name:'帆布托特包', color:'Beige', w:0.42, qty:1500},
+      {code:'G7001', name:'羊毛围巾', color:'Grey', w:0.22, qty:1200},
+      {code:'I9001', name:'钥匙扣', color:'Silver', w:0.05, qty:1100},
+      {code:'H8001', name:'化妆包', color:'Pink', w:0.18, qty:800},
+      {code:'D4001', name:'真皮卡包', color:'Tan', w:0.12, qty:900},
+      {code:'A1001', name:'磁性扣手拿包', color:'Black', w:0.65, qty:120},
+      {code:'A1002', name:'磁性扣手拿包', color:'Brown', w:0.66, qty:80},
+      {code:'E5001', name:'丝巾', color:'Print', w:0.09, qty:700},
+      {code:'F6001', name:'太阳镜', color:'Black', w:0.15, qty:600},
+    ]},
+  'wh14172': { customer:'Lucky Bag', date:'2026-05-27', season:'Core', styles:68, total:317, real:'订单概览为真实数据',
+    skus:[ {code:'L01', name:'节日礼袋', color:'Red', w:0.30, qty:120}, {code:'L02', name:'节日礼袋', color:'Green', w:0.30, qty:110}, {code:'L03', name:'贺卡', color:'Mix', w:0.02, qty:87} ] },
+  'wh14173': { customer:'Lucky Bag', date:'2026-05-27', season:'Core', styles:41, total:123, real:'订单概览为真实数据',
+    skus:[ {code:'M01', name:'收纳盒', color:'White', w:0.25, qty:60}, {code:'M02', name:'丝带', color:'Gold', w:0.03, qty:63} ] },
+  'wh14152': { customer:'Huyền Trần', date:'2026-05-22', season:'Core', styles:9, total:66, real:'订单概览为真实数据',
+    skus:[ {code:'N01', name:'棉麻裙', color:'Blue', w:0.35, qty:30}, {code:'N02', name:'草帽', color:'Natural', w:0.20, qty:36} ] },
+  'wh14151': { customer:'Lucky Bag', date:'2026-05-22', season:'Core', styles:17, total:101, real:'订单概览为真实数据',
+    skus:[ {code:'P01', name:'礼品套装', color:'Pink', w:0.55, qty:101} ] },
+  'WO-6204724843': { customer:'TEST COMPANY(US)', date:'2026-03-23', season:'SS26', styles:14, total:14, real:'订单概览为真实数据',
+    skus:[ {code:'Q01', name:'样衣', color:'Sample', w:0.40, qty:14} ] },
+};
+const CARTONS = [
+  {name:'58*38*37', l:58,w:38,h:37, tare:0.60},
+  {name:'50*40*30', l:50,w:40,h:30, tare:0.45},
+  {name:'60*40*40', l:60,w:40,h:40, tare:0.65},
+  {name:'45*35*25', l:45,w:35,h:25, tare:0.35},
+  {name:'40*30*20', l:40,w:30,h:20, tare:0.28},
+];
+
+/* ============ 状态 ============ */
+const $ = id => document.getElementById(id);
+const fmt = n => (Math.round(n*100)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const LS_KEY = so => 'packing_v1_' + so;
+let state = null;
+let editingId = null;   // 正在编辑的箱 id（null=新增）
+
+function freshState(so){
+  const o = ORDERS[so];
+  return {
+    so,
+    skus: o.skus.map(s=>({...s, packed:0})),
+    boxes: [],
+    pallets: [],
+    idc: 1,
+    needShop: false,
+    needPallet: false,
+  };
+}
+function loadState(){
+  const so = $('soSelect').value;
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem(LS_KEY(so))); } catch(e){}
+  if(!s || !s.skus){ s = freshState(so); }
+  // 兼容旧结构：确保字段存在
+  s.needShop = !!s.needShop; s.needPallet = !!s.needPallet;
+  if(!s.boxes) s.boxes=[]; if(!s.pallets) s.pallets=[];
+  if(!s.idc) s.idc = (s.boxes.reduce((m,b)=>Math.max(m,(b.id||0)),0)||0)+1;
+  // 旧数据补 id
+  s.boxes.forEach(b=>{ if(b.id==null) b.id = s.idc++; });
+  state = s;
+}
+function saveState(){ try { localStorage.setItem(LS_KEY(state.so), JSON.stringify(state)); } catch(e){} }
+
+function boxNum(i){ return 'CTN'+String(i+1).padStart(2,'0'); }
+function boxIndexById(id){ return state.boxes.findIndex(b=>b.id===id); }
+
+/* ============ 渲染 ============ */
+function initControls(){
+  const sel = $('soSelect'); sel.innerHTML='';
+  Object.keys(ORDERS).forEach(k=>{
+    const o=ORDERS[k]; const op=document.createElement('option'); op.value=k;
+    op.textContent = `${k} · ${o.customer} · ${o.total}件`;
+    sel.appendChild(op);
+  });
+  const cs=$('cartonSpec'); cs.innerHTML='';
+  CARTONS.forEach((c,i)=>{ const op=document.createElement('option'); op.value=i; op.textContent=c.name+(c.tare?` (皮重${c.tare}kg)`:''); cs.appendChild(op); });
+}
+
+function renderMeta(){
+  const o = ORDERS[state.so];
+  $('soMeta').innerHTML = `客户：<b>${o.customer}</b> ｜ 下单：${o.date} ｜ 季节：${o.season}<br>共 <b>${o.styles}</b> 款 ／ <b>${o.total.toLocaleString()}</b> 件`;
+  $('dataNote').textContent = '说明：' + o.real + '；SKU 明细为原型样本，用于测试装箱流程，真实 57 款需对接聚水潭主数据。';
+}
+
+function remClass(s){ const r=s.qty-s.packed; if(r<=0) return 'rem-red'; if(r < s.qty*0.2) return 'rem-yellow'; return 'rem-green'; }
+function renderSku(){
+  const tb=$('skuBody'); tb.innerHTML='';
+  state.skus.forEach((s,i)=>{
+    const r=s.qty-s.packed;
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td>${s.code}</td><td>${s.name}<br><span style="color:#858585">${s.color}</span></td><td>${s.w}</td><td>${s.qty.toLocaleString()}</td><td>${s.packed.toLocaleString()}</td><td class="${remClass(s)}">${r.toLocaleString()}</td>`;
+    tr.style.cursor='pointer'; tr.title='点击选入当前箱';
+    tr.onclick=()=>pickSku(i);
+    tb.appendChild(tr);
+  });
+}
+function renderBoxNo(){
+  if(editingId!=null){ const i=boxIndexById(editingId); $('boxNo').textContent = i>=0?boxNum(i):boxNum(state.boxes.length); }
+  else $('boxNo').textContent = boxNum(state.boxes.length);
+}
+
+function renderSkuRows(){
+  const wrap=$('skuRows'); wrap.innerHTML='';
+  addSkuRow();
+}
+function addSkuRow(selIdx, qtyVal){
+  const wrap=$('skuRows');
+  const row=document.createElement('div'); row.className='sku-row';
+  const sel=document.createElement('select');
+  state.skus.forEach((s,i)=>{ const r=s.qty-s.packed; const op=document.createElement('option'); op.value=i; op.textContent=`${s.code} ${s.name}-${s.color} (剩${r})`; sel.appendChild(op); });
+  if(selIdx!=null) sel.value=selIdx;
+  const qty=document.createElement('input'); qty.type='number'; qty.min='1'; qty.value=(qtyVal!=null?qtyVal:'10'); qty.placeholder='数量';
+  const x=document.createElement('button'); x.className='x-btn'; x.textContent='×'; x.onclick=()=>{ if(wrap.children.length>1){ row.remove(); calcW(); } };
+  row.appendChild(sel); row.appendChild(qty); row.appendChild(x);
+  wrap.appendChild(row);
+  sel.onchange=qty.oninput=calcW;
+}
+function pickSku(i){
+  const sel=document.querySelector('#skuRows select');
+  if(sel) sel.value=i;
+  calcW();
+}
+function calcW(){
+  let net=0;
+  document.querySelectorAll('#skuRows .sku-row').forEach(row=>{
+    const idx=+row.querySelector('select').value; const qty=+row.querySelector('input').value||0;
+    net += state.skus[idx].w * qty;
+  });
+  const tare = CARTONS[+$('cartonSpec').value].tare;
+  $('netW').textContent=fmt(net); $('tareW').textContent=fmt(tare); $('grossW').textContent=fmt(net+tare);
+}
+
+function submitBox(){
+  const cartonIdx=+$('cartonSpec').value;
+  if(state.needShop && !$('shopNo').value.trim()){ alert('本单已勾选需要店铺号，店铺号为必填项'); return; }
+  // 收集本箱计划
+  const planned={};
+  document.querySelectorAll('#skuRows .sku-row').forEach(row=>{
+    const idx=+row.querySelector('select').value; const qty=+row.querySelector('input').value||0;
+    if(qty>0) planned[idx]=(planned[idx]||0)+qty;
+  });
+  if(Object.keys(planned).length===0){ alert('请至少添加一个 SKU 及数量'); return; }
+  // 编辑时先释放旧量
+  let oldBox=null;
+  if(editingId!=null){ oldBox=state.boxes.find(b=>b.id===editingId); if(oldBox) oldBox.rows.forEach(r=>{ const si=state.skus.findIndex(s=>s.code===r.code); if(si>=0) state.skus[si].packed-=r.qty; }); }
+  // 校验剩余
+  for(const idx in planned){
+    const qty=planned[idx]; const s=state.skus[idx]; const avail=s.qty-s.packed;
+    if(qty>avail){ alert(`SKU ${s.code} 超出剩余可装数量 ${avail}`); if(oldBox) oldBox.rows.forEach(r=>{ const si=state.skus.findIndex(s=>s.code===r.code); if(si>=0) state.skus[si].packed+=r.qty; }); return; }
+  }
+  // 应用
+  const rows=[]; let net=0;
+  for(const idx in planned){ const qty=planned[idx]; const s=state.skus[idx]; s.packed+=qty; net+=s.w*qty; rows.push({code:s.code,name:s.name,color:s.color,qty}); }
+  const tare=CARTONS[cartonIdx].tare;
+  const newBox={ id: editingId!=null?editingId:state.idc++, carton:CARTONS[cartonIdx].name, cartonIdx, shop: state.needShop?$('shopNo').value.trim():'-', rows, net, gross:net+tare };
+  const f=$('forceNo').value.trim();
+  if(editingId!=null){
+    let i=boxIndexById(editingId); let target=i;
+    if(f){ const k=parseInt(f,10); if(k>=1 && k<=state.boxes.length) target=k-1; }
+    state.boxes.splice(i,1); state.boxes.splice(target,0,newBox);
+  } else {
+    let pos=state.boxes.length;
+    if(f){ const k=parseInt(f,10); if(k>=1 && k<=state.boxes.length+1) pos=k-1; }
+    state.boxes.splice(pos,0,newBox);
+  }
+  editingId=null; $('forceNo').value=''; $('editBadge').classList.add('hidden'); $('cancelEdit').classList.add('hidden');
+  renderAll(); saveState();
+}
+
+function deleteBox(id){
+  if(!confirm('确定删除该箱？其已装数量将退回待装箱。')) return;
+  const i=boxIndexById(id); if(i<0) return;
+  const b=state.boxes[i];
+  b.rows.forEach(r=>{ const si=state.skus.findIndex(s=>s.code===r.code); if(si>=0) state.skus[si].packed-=r.qty; });
+  state.boxes.splice(i,1);
+  // 清理卡板引用
+  state.pallets.forEach(p=> p.boxes = p.boxes.filter(bid=>bid!==id));
+  state.pallets = state.pallets.filter(p=>p.boxes.length>0);
+  renderAll(); saveState();
+}
+function editBox(id){
+  const b=state.boxes.find(x=>x.id===id); if(!b) return;
+  editingId=id;
+  $('cartonSpec').value=b.cartonIdx;
+  if(state.needShop) $('shopNo').value=(b.shop&&b.shop!=='-')?b.shop:'';
+  const wrap=$('skuRows'); wrap.innerHTML='';
+  b.rows.forEach(r=>{ const si=state.skus.findIndex(s=>s.code===r.code); if(si>=0) addSkuRow(si,r.qty); });
+  if(b.rows.length===0) addSkuRow();
+  const i=boxIndexById(id);
+  $('editBadge').classList.remove('hidden'); $('editBadge').textContent='（编辑 '+boxNum(i)+'）';
+  $('cancelEdit').classList.remove('hidden');
+  calcW();
+}
+function cancelEdit(){
+  editingId=null; $('forceNo').value=''; $('editBadge').classList.add('hidden'); $('cancelEdit').classList.add('hidden');
+  renderSkuRows(); calcW();
+}
+
+function renderBoxes(){
+  const el=$('boxesList');
+  if(state.boxes.length===0){ el.innerHTML='<div class="empty">还没有装箱，提交后会显示在这里。</div>'; return; }
+  el.innerHTML='';
+  state.boxes.forEach((b,i)=>{
+    const c=document.createElement('div'); c.className='box-card';
+    c.innerHTML=`<div class="bh"><span>${boxNum(i)}</span>
+      <span style="display:flex;gap:10px;align-items:center">
+        <span style="color:#9aa0a6">${b.carton}</span>
+        <button class="x-btn" style="color:#9cdcfe" onclick="editBox(${b.id})">编辑</button>
+        <button class="x-btn" style="color:#f48771" onclick="deleteBox(${b.id})">删除</button>
+      </span></div>
+      <div>${b.rows.map(r=>`<span class="pill">${r.code} ×${r.qty}</span>`).join('')}</div>
+      <div class="meta">店铺:${b.shop} ｜ 净重 ${fmt(b.net)}kg ｜ 毛重 ${fmt(b.gross)}kg</div>`;
+    el.appendChild(c);
+  });
+}
+
+function renderPallet(){
+  const sec=$('palletSection');
+  if(!state.needPallet || state.boxes.length===0){ sec.classList.add('hidden'); return; }
+  sec.classList.remove('hidden');
+  const pb=$('palletBoxes'); pb.innerHTML='';
+  state.boxes.forEach((b,i)=>{
+    const d=document.createElement('div'); d.className='pallet-box';
+    d.innerHTML=`<label class="chk" style="padding:2px 0"><input type="checkbox" data-boxid="${b.id}"> ${boxNum(i)} · ${b.carton} · 毛${fmt(b.gross)}kg</label>`;
+    pb.appendChild(d);
+  });
+}
+function submitPallet(){
+  const pno=$('palletNo').value.trim(); const ph=$('palletH').value;
+  if(!pno){ alert('请填写卡板号'); return; }
+  const boxes=[];
+  document.querySelectorAll('#palletBoxes input:checked').forEach(cb=> boxes.push(+cb.dataset.boxid));
+  if(boxes.length===0){ alert('请勾选要放到此卡板上的箱号'); return; }
+  state.pallets.push({ no:pno, h:ph||'-', boxes });
+  $('palletNo').value='P-'+String(state.pallets.length+1).padStart(2,'0');
+  $('palletH').value='';
+  renderPalletSummary(); renderPallet(); saveState();
+}
+function renderPalletSummary(){
+  const el=$('palletSummary'); el.innerHTML='<h3>卡板汇总</h3>';
+  if(state.pallets.length===0){ el.innerHTML+='<div class="empty">还没有打板。</div>'; return; }
+  state.pallets.forEach(p=>{
+    const d=document.createElement('div'); d.className='psum';
+    const nums=p.boxes.map(id=>{ const i=boxIndexById(id); return i>=0?boxNum(i):'?'; });
+    d.innerHTML=`卡板 <b>${p.no}</b> ｜ 高度 ${p.h}cm ｜ 箱号：${nums.join('、')}`;
+    el.appendChild(d);
+  });
+}
+
+function exportList(){
+  if(state.boxes.length===0){ alert('还没有装箱数据可导出'); return; }
+  const o=ORDERS[state.so];
+  const lines=[];
+  // 表头（与用户最终格式一致）
+  const H='聚水潭单号,箱号,店铺号,SKU,数量,纸箱规格,重量(Kg),净重(kg),体积重(kg),卡板号,打板高度(cm)';
+  lines.push(H);
+  // 箱→卡板映射
+  const boxPallet={};
+  state.pallets.forEach(p=> p.boxes.forEach(id=> boxPallet[id]=p.no));
+  const boxPalH={};
+  state.pallets.forEach(p=> p.boxes.forEach(id=> boxPalH[id]=p.h));
+  // 每行 = 一个 SKU 行（同一箱多 SKU 则多行，箱级字段重复）
+  state.boxes.forEach((b,i)=>{
+    const ct=CARTONS[b.cartonIdx];
+    const volW = (ct.l*ct.w*ct.h)/5000;  // 体积重 kg
+    const pno=boxPallet[b.id]||'';
+    const ph=boxPalH[b.id]||'';
+    b.rows.forEach(r=> lines.push([
+      state.so, boxNum(i), b.shop, r.code, r.qty, ct.name,
+      fmt(b.gross), fmt(b.net), fmt(volW), pno, ph
+    ].join(',')));
+  });
+  const csv='﻿'+lines.join('\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`装箱清单_${state.so}.csv`; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+
+function renderAll(){
+  renderMeta(); renderSku(); renderBoxNo(); renderSkuRows(); calcW(); renderBoxes(); renderPallet(); renderPalletSummary();
+  $('shopField').classList.toggle('hidden', !state.needShop);
+  $('needShop').checked = state.needShop;
+  $('needPallet').checked = state.needPallet;
+  $('cancelEdit').classList.toggle('hidden', editingId==null);
+  $('editBadge').classList.toggle('hidden', editingId==null);
+}
+
+/* ============ 事件 ============ */
+$('soSelect').onchange = ()=>{ editingId=null; loadState(); renderAll(); };
+$('cartonSpec').onchange = calcW;
+$('addSku').onclick = ()=> addSkuRow();
+$('submitBox').onclick = submitBox;
+$('needShop').onchange = ()=>{ state.needShop=$('needShop').checked; $('shopField').classList.toggle('hidden', !state.needShop); saveState(); };
+$('needPallet').onchange = ()=>{ state.needPallet=$('needPallet').checked; renderPallet(); saveState(); };
+$('submitPallet').onclick = submitPallet;
+$('btnReset').onclick = ()=>{ if(confirm('确定重置本单所有装箱数据？')){ editingId=null; state=freshState(state.so); renderAll(); saveState(); } };
+$('btnPrint').onclick = ()=> window.print();
+$('btnExport').onclick = exportList;
+$('cancelEdit').onclick = cancelEdit;
+
+/* ============ 启动 ============ */
+initControls();
+loadState();
+renderAll();
+</script>
+</body>
+</html>
